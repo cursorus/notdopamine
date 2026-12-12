@@ -1,6 +1,11 @@
-/* Standalone-PWA bottom gap fix. In a Home Screen web app iOS reports a layout viewport that is
-   shorter than the screen (inner 793 vs screen 852 = minus the 59px top inset), so everything
-   anchored with bottom:0 stops 59px short and the rest shows black. fit script sets --H to the
-   real screen height and these rules size the full-screen layers with it instead. */
-html[data-fit] body,html[data-fit] #app,html[data-fit] #modal{height:var(--H);bottom:auto}
-html[data-fit] #bg{height:calc(var(--H) + 240px);bottom:auto}
+/* Standalone-PWA bottom gap fix, take 2.
+   iOS gives a Home Screen web app a layout viewport 59px shorter than the screen (inner 793 vs
+   screen 852). Sizing fixed layers to 852 wasn't enough: WebKit still clips position:fixed
+   content to the 793px viewport (the bottom of the Settings sheet was cut off). Only the html
+   canvas paints the full screen. So in this mode everything is position:absolute inside a
+   body that is the full screen height (--H, set by the fit script in index.html). */
+html[data-fit]{height:var(--H);overflow:hidden}
+html[data-fit] body{position:absolute;top:0;left:0;right:0;bottom:auto;height:var(--H);overflow:hidden}
+html[data-fit] #app,html[data-fit] #modal,html[data-fit] #panel,html[data-fit] #bg,html[data-fit] #dbg,html[data-fit] #dbgline{position:absolute !important}
+html[data-fit] #app,html[data-fit] #modal{top:0;bottom:auto;height:var(--H)}
+html[data-fit] #bg{bottom:auto;height:calc(var(--H) + 240px)}
