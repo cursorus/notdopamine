@@ -71,12 +71,14 @@ body.run #jbButton:before{opacity:0}
 #logInner div.new{opacity:0;-webkit-transform:translateY(8px);transform:translateY(8px)}
 #logInner div.done,#logInner div.ok,#logInner div.fail{font-size:18px;opacity:.5;
      -webkit-transition-duration:.2s;transition-duration:.2s}
-/* spinner: ~3/4 ring, 30px, one turn per second, linear (DOLoadingIndicator) */
-#logInner .sp{position:absolute;left:0;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;
-     border:2px solid #fff;border-top-color:transparent;
+/* spinner = Dopamine's own Loading image (assets/icons/loading.png), one turn per second, linear (DOLoadingIndicator) */
+#logInner .sp{position:absolute;left:0;top:50%;width:30px;height:30px;margin-top:-15px;
      -webkit-animation:spin 1s linear infinite;animation:spin 1s linear infinite;transition:opacity .2s}
+/* the "failed" icon is still a hand-drawn SVG */
 #logInner .ic{position:absolute;left:4px;top:50%;width:22px;height:22px;margin-top:-11px;opacity:0;transition:opacity .2s;
      fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* PNG icons (checkmark, unlock) fill the same 30px indicator box */
+#logInner .im{left:0;width:30px;height:30px;margin-top:-15px;padding:4px;object-fit:contain}
 #logInner .done .sp,#logInner .ok .sp,#logInner .fail .sp{opacity:0}
 #logInner div.done .c1,#logInner div.fail .c2,#logInner div.ok .c3{opacity:1}
 @-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}

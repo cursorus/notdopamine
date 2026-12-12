@@ -49,15 +49,16 @@
   // pwn.js may call log(). Kept empty on purpose so the exploit never races DOM work. Set window.LIVE_LOG=true to try the lyrics log.
   function log(msg){ if(window.LIVE_LOG) showLog(String(msg)); }
   var logN = 0, LOG_LINE=40;
-  // Icons mirror the SF Symbols Dopamine uses in DOLyricsLogView: checkmark / exclamationmark.circle / lock.open
-  var ICONS = '<svg class="ic c1" viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 7"/></svg>'
+  // Log icons: Dopamine's own Loading spinner + SF Symbols checkmark / lock.open as PNGs in assets/icons/.
+  // The "failed" icon (exclamationmark.circle) is still a hand-drawn SVG until a PNG is added.
+  var ICONS = '<img class="ic im c1" src="assets/icons/checkmark.png" alt="">'
             + '<svg class="ic c2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3h.01"/></svg>'
-            + '<svg class="ic c3" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V7.8a3.5 3.5 0 0 1 6.8-1.2"/></svg>';
+            + '<img class="ic im c3" src="assets/icons/unlock.png" alt="">';
   function showLog(t){
     var outer=$("log"), l=$("logInner"), d=document.createElement("div"), c=l.children;
     // previous line gets its checkmark (Dopamine: makeObjectsPerformSelector:@selector(setCompleted))
     if(c.length) c[c.length-1].className="done";
-    d.innerHTML='<i class="sp"></i>'+ICONS+'<span></span>';
+    d.innerHTML='<img class="sp" src="assets/icons/loading.png" alt="">'+ICONS+'<span></span>';
     d.lastChild.textContent=t;
     d.className="new";            // starts transparent + 8px lower
     l.appendChild(d); logN++;
@@ -115,12 +116,14 @@
   }
   function collapse(){ $("panel").className="tile"; document.body.className=""; $("logInner").innerHTML=""; logN=0; $("logInner").style.webkitTransform=$("logInner").style.transform=""; }
   var BYPASS_TYPES = ["AMFI","PAC","KTRR","KPP","PPL","KPF","APRR","AMCC","PAN","PXN","ASLR","OPA"]; // decorative only, from Dopamine's own simulateJailbreak demo
+  var patchT0 = 0;
   function rejb(){
     var btn=$("jbButton"), testMode=false;
     try{ testMode = sessionStorage.getItem("tns12.test")==="1"; }catch(e){}
     setBtn("Jailbreaking..."); btn.disabled=true;
     expand();
-    var failTimer = setTimeout(failJailbreak, 6500);
+    // watchdog only: the whole animation takes ~10s, a real pwn() blocks the page on top of that
+    var failTimer = setTimeout(failJailbreak, 30000);
     // Show a few quick fake lines BEFORE the real exploit runs, so they're on screen
     // before anything can block the main thread. The last one ("Patchfinding") stays
     // showing while the real work (pwn) happens — on a real device that step genuinely
@@ -136,31 +139,32 @@
     if(window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(cb); });
     else setTimeout(cb, 32);
   }
+  // Timings are the page's own estimate of a real run (Dopamine's demo is much faster, ~3s total):
+  // kexploitd .7s, r/w .9s, Patchfinding >=2s, 5-8 bypass lines of .25-.7s each, Rebooting Userspace 2.5s.
   function runIntro(done){
     function wait(ms,cb){ setTimeout(cb, ms); }
     showLog("Launching kexploitd");
-    wait(180,function(){ showLog("Gaining r/w");
-    wait(220,function(){ showLog("Patchfinding");
-      wait(120, done);
+    wait(700,function(){ showLog("Gaining r/w");
+    wait(900,function(){ showLog("Patchfinding"); patchT0=Date.now();
+      wait(250, done);
     });});
   }
   function runOutro(failTimer){
     function wait(ms,cb){ setTimeout(cb, ms); }
-    var n=0, max=4+Math.floor(Math.random()*3);
-    (function nextBypass(){
+    var n=0, max=5+Math.floor(Math.random()*4);
+    // keep Patchfinding on screen at least 2s (a real pwn() already ate this time by freezing the page)
+    wait(Math.max(0, 2000-(Date.now()-patchT0)), function nextBypass(){
       if(n>=max){
-        wait(350,function(){
+        wait(400,function(){
           showLog("Rebooting Userspace");
-          wait(600,function(){ clearTimeout(failTimer); finishJailbreak(); });
+          wait(2500,function(){ clearTimeout(failTimer); finishJailbreak(); });
         });
         return;
       }
       n++;
-      wait(150+Math.random()*450,function(){
-        showLog("Bypassing "+BYPASS_TYPES[Math.floor(Math.random()*BYPASS_TYPES.length)]);
-        nextBypass();
-      });
-    })();
+      showLog("Bypassing "+BYPASS_TYPES[Math.floor(Math.random()*BYPASS_TYPES.length)]);
+      wait(250+Math.random()*450, nextBypass);
+    });
   }
   function finishJailbreak(){
     showLog("Done");
