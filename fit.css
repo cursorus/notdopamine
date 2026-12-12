@@ -1,0 +1,6 @@
+/* Standalone-PWA bottom gap fix. In a Home Screen web app iOS reports a layout viewport that is
+   shorter than the screen (inner 793 vs screen 852 = minus the 59px top inset), so everything
+   anchored with bottom:0 stops 59px short and the rest shows black. fit script sets --H to the
+   real screen height and these rules size the full-screen layers with it instead. */
+html[data-fit] body,html[data-fit] #app,html[data-fit] #modal{height:var(--H);bottom:auto}
+html[data-fit] #bg{height:calc(var(--H) + 240px);bottom:auto}

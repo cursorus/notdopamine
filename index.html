@@ -6,8 +6,24 @@
   <meta name="theme-color" content="#000000">
   <title>Dopamine</title>
   <script>try{var t=localStorage.getItem("tns12.theme");if(t==="ellekit"||t==="dopamine")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script>
+  // Standalone (Home Screen) mode: layout viewport is shorter than the screen — size the layers to the real screen height (see fit.css)
+  (function(){
+    function fit(){
+      var s=window.screen, de=document.documentElement,
+          land=Math.abs(window.orientation||0)===90,
+          H=land?Math.min(s.width,s.height):Math.max(s.width,s.height);
+      if(navigator.standalone && H>window.innerHeight+2){ de.style.setProperty("--H",H+"px"); de.setAttribute("data-fit","1"); }
+      else { de.removeAttribute("data-fit"); }
+    }
+    fit();
+    window.addEventListener("resize",function(){ setTimeout(fit,50); });
+    window.addEventListener("orientationchange",function(){ setTimeout(fit,300); });
+  })();
+  </script>
   <meta name="color-scheme" content="dark">
   <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="fit.css"/>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/favicon.ico"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -186,8 +202,7 @@
     var t=document.documentElement.getAttribute("data-theme"), o=document.querySelectorAll(".opt"), i;
     for(i=0;i<o.length;i++) o[i].className = "opt" + (o[i].getAttribute("data-t")===t ? " sel" : "");
   }
-  /* hidden debug overlay for the bottom-gap hunt: tap the logo 5 times. Red line = where the
-     page thinks the bottom of the screen is (position:fixed; bottom:0). */
+  /* hidden debug overlay: tap the logo 5 times. Red line = bottom edge of <body>. */
   var dbgTaps=0, dbgT, dbgI;
   function dbgTap(){
     clearTimeout(dbgT); dbgT=setTimeout(function(){ dbgTaps=0; }, 900);
@@ -197,7 +212,7 @@
     var d=$("dbg");
     if(d){ clearInterval(dbgI); d.parentNode.removeChild(d); $("dbgline").parentNode.removeChild($("dbgline")); return; }
     var line=document.createElement("div"); line.id="dbgline";
-    line.style.cssText="position:fixed;left:0;right:0;bottom:0;height:3px;background:red;z-index:99999;pointer-events:none";
+    line.style.cssText="position:fixed;left:0;right:0;top:"+(document.body.clientHeight-3)+"px;height:3px;background:red;z-index:99999;pointer-events:none";
     document.body.appendChild(line);
     var probe=document.createElement("div");
     probe.style.cssText="position:fixed;left:0;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
@@ -216,7 +231,7 @@
         "vv "+(vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" scale "+vv.scale:"n/a")+"\n"+
         "bg bottom "+Math.round($("bg").getBoundingClientRect().bottom)+"\n"+
         "safe top "+cs.paddingTop+" bottom "+cs.paddingBottom+"\n"+
-        "standalone "+navigator.standalone;
+        "standalone "+navigator.standalone+" fit "+document.documentElement.getAttribute("data-fit");
     }
     upd(); dbgI=setInterval(upd, 700);
   }
