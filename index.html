@@ -4,19 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#000000">
-  <title>TotallyNotSpyware12</title>
+  <title>Dopamine</title>
   <script>try{var t=localStorage.getItem("tns12.theme");if(t==="ellekit"||t==="dopamine")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <meta name="color-scheme" content="dark">
   <link rel="stylesheet" href="style.css"/>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/favicon.ico"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dopamine">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icons/icon-512x512.png">
-  <meta property="og:title" content="TotallyNotSpyware12 Re-Jailbreak">
+  <meta property="og:title" content="Dopamine">
   <meta property="og:description" content="Re-jailbreak A7-A10X iOS 12 devices that have been jailbroken with Chimera.">
   <meta property="og:url" content="https://tns12.forcequit.cc/">
-  <meta name="twitter:card" content="TotallyNotSpyware12 Re-Jailbreak">
+  <meta name="twitter:card" content="Dopamine">
   <meta name="description" content="Re-jailbreak A7-A10X iOS 12 devices that have been jailbroken with Chimera.">
   <script src="utils.js"></script>
   <script src="int64.js"></script>
@@ -32,15 +33,22 @@
   // pwn.js may call log(). Kept empty on purpose so the exploit never races DOM work. Set window.LIVE_LOG=true to try the lyrics log.
   function log(msg){ if(window.LIVE_LOG) showLog(String(msg)); }
   var logN = 0, LOG_LINE=40;
+  // Icons mirror the SF Symbols Dopamine uses in DOLyricsLogView: checkmark / exclamationmark.circle / lock.open
+  var ICONS = '<svg class="ic c1" viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 7"/></svg>'
+            + '<svg class="ic c2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3h.01"/></svg>'
+            + '<svg class="ic c3" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V7.8a3.5 3.5 0 0 1 6.8-1.2"/></svg>';
   function showLog(t){
     var outer=$("log"), l=$("logInner"), d=document.createElement("div"), c=l.children;
-    d.textContent=t; if(c.length) c[c.length-1].className="done";
+    // previous line gets its checkmark (Dopamine: makeObjectsPerformSelector:@selector(setCompleted))
+    if(c.length) c[c.length-1].className="done";
+    d.innerHTML='<i class="sp"></i>'+ICONS+'<span></span>';
+    d.lastChild.textContent=t;
+    d.className="new";            // starts transparent + 8px lower
     l.appendChild(d); logN++;
-    // #logInner is top-anchored and grows downward as lines are added; this shift keeps the
-    // newest line parked near the bottom of the #log window while older ones drift up and
-    // out through the top (faded by the mask, then clipped by #log's overflow:hidden).
-    // Measuring the real height (instead of a fixed guess) means however many lines actually
-    // fit before reaching the "Jailbreaking" title is exactly how many show before fading.
+    d.offsetWidth;                // commit the start state
+    d.className="";               // fade/slide in over .3s, like Dopamine's itemView
+    // #logInner is top-anchored and grows downward; this shift keeps the newest line parked
+    // near the bottom of the #log window while older ones drift up and out through the top.
     var winH = outer.clientHeight || 200;
     var y = (winH-LOG_LINE) - LOG_LINE*(logN-1);
     l.style.webkitTransform=l.style.transform="translateY("+y+"px)";
@@ -75,16 +83,19 @@
     markTest();
     if(on){ setBtn("Jailbreak"); $("jbButton").disabled=false; }
   }
+  // Same idea as Dopamine's expandButton: the button's own tile grows to the final rect (real
+  // geometry animation, not a stretched transform, so the 14px corners never get squashed).
+  // Final rect = full width, top at 26% of the height + 35px, bottom 100px past the screen edge.
   function expand(){
-    var p=$("panel"), r=$("jbButton").getBoundingClientRect(), q=p.getBoundingClientRect();
-    // #panel has transform-origin:0 0 (top-left) in CSS, so this translate+scale combo lines
-    // panel's top-left + size up EXACTLY with the button's, then animating to "none" grows it
-    // outward from the button's own rect — looks like the button itself turns into the panel.
-    p.style.transition="none";
-    p.style.webkitTransform=p.style.transform="translate("+(r.left-q.left)+"px,"+(r.top-q.top)+"px) scale("+(r.width/q.width)+","+(r.height/q.height)+")";
-    p.offsetWidth; p.style.transition="";
+    var p=$("panel"), r=$("jbButton").getBoundingClientRect(),
+        W=document.documentElement.clientWidth, H=document.body.clientHeight;
+    p.className="tile";
+    p.style.left=r.left+"px"; p.style.right=(W-r.right)+"px";
+    p.style.top=r.top+"px";   p.style.bottom=(H-r.bottom)+"px";
+    p.offsetWidth;                                   // commit the button-sized start rect
     p.className="tile go"; document.body.className="run";
-    p.style.webkitTransform=p.style.transform="none";
+    p.style.left="0px"; p.style.right="0px";
+    p.style.top=(H*0.26+35)+"px"; p.style.bottom="-100px";
   }
   function collapse(){ $("panel").className="tile"; document.body.className=""; $("logInner").innerHTML=""; logN=0; $("logInner").style.webkitTransform=$("logInner").style.transform=""; }
   var BYPASS_TYPES = ["AMFI","PAC","KTRR","KPP","PPL","KPF","APRR","AMCC","PAN","PXN","ASLR","OPA"]; // decorative only, from Dopamine's own simulateJailbreak demo
@@ -137,7 +148,7 @@
   }
   function finishJailbreak(){
     showLog("Done");
-    $("logInner").lastChild.className="done";
+    $("logInner").lastChild.className="ok";      // lock.open icon, like Dopamine's setSuccess
     setTimeout(function(){
       setBtn("Jailbroken"); var b=$("jbButton"); b.className="tile ok"; b.disabled=true;
       collapse();
@@ -166,15 +177,6 @@
   function toggleCredits(){ openSheet("credits"); }
   function toggleTroubleshooting(){ openSheet("troubleshooting"); }
   function toggleSettings(){ openSheet("settings"); }
-  function respringTap(){
-    document.body.classList.add("flash");
-    setTimeout(function(){
-      // Activator URL scheme — works on Chimera + Activator installed.
-      // Without Activator there is no reliable respring URL from Safari.
-      window.location.href = "activator://libactivator.system.springboard.respring";
-      setTimeout(function(){ document.body.classList.remove("flash"); closeSheet(); }, 400);
-    }, 180);
-  }
   function setTheme(t){
     document.documentElement.setAttribute("data-theme", t);
     try{ localStorage.setItem("tns12.theme", t); }catch(e){}
@@ -184,13 +186,47 @@
     var t=document.documentElement.getAttribute("data-theme"), o=document.querySelectorAll(".opt"), i;
     for(i=0;i<o.length;i++) o[i].className = "opt" + (o[i].getAttribute("data-t")===t ? " sel" : "");
   }
+  /* hidden debug overlay for the bottom-gap hunt: tap the logo 5 times. Red line = where the
+     page thinks the bottom of the screen is (position:fixed; bottom:0). */
+  var dbgTaps=0, dbgT, dbgI;
+  function dbgTap(){
+    clearTimeout(dbgT); dbgT=setTimeout(function(){ dbgTaps=0; }, 900);
+    if(++dbgTaps>=5){ dbgTaps=0; toggleDebug(); }
+  }
+  function toggleDebug(){
+    var d=$("dbg");
+    if(d){ clearInterval(dbgI); d.parentNode.removeChild(d); $("dbgline").parentNode.removeChild($("dbgline")); return; }
+    var line=document.createElement("div"); line.id="dbgline";
+    line.style.cssText="position:fixed;left:0;right:0;bottom:0;height:3px;background:red;z-index:99999;pointer-events:none";
+    document.body.appendChild(line);
+    var probe=document.createElement("div");
+    probe.style.cssText="position:fixed;left:0;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+    document.body.appendChild(probe);
+    d=document.createElement("pre"); d.id="dbg";
+    d.style.cssText="position:fixed;left:6px;top:60px;z-index:99999;margin:0;padding:6px;background:rgba(0,0,0,.8);color:#0f0;font:11px/1.35 monospace;white-space:pre;pointer-events:none";
+    document.body.appendChild(d);
+    function upd(){
+      var cs=getComputedStyle(probe), vv=window.visualViewport;
+      d.textContent=
+        "inner "+innerWidth+"x"+innerHeight+"\n"+
+        "screen "+screen.width+"x"+screen.height+"\n"+
+        "outer "+outerWidth+"x"+outerHeight+"\n"+
+        "html "+document.documentElement.clientWidth+"x"+document.documentElement.clientHeight+"\n"+
+        "body "+document.body.clientWidth+"x"+document.body.clientHeight+"\n"+
+        "vv "+(vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" scale "+vv.scale:"n/a")+"\n"+
+        "bg bottom "+Math.round($("bg").getBoundingClientRect().bottom)+"\n"+
+        "safe top "+cs.paddingTop+" bottom "+cs.paddingBottom+"\n"+
+        "standalone "+navigator.standalone;
+    }
+    upd(); dbgI=setInterval(upd, 700);
+  }
   </script>
 </head>
 <body>
   <img id="bg" src="assets/bg-dopamine.jpg" alt="">
   <div id="app"><div class="stack">
     <div class="header">
-      <img src="assets/logo.png" alt="TotallyNotSpyware12">
+      <img src="assets/logo.png" alt="Dopamine" onclick="dbgTap()">
       <p>iOS 12.0 – 12.5.8 • A7 - A10X</p>
       <p class="sub">by cursorus and Claude ♥</p>
     </div>
@@ -216,8 +252,6 @@
       <div class="opt" data-t="dopamine" onclick="setTheme('dopamine')"><span>Dopamine</span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
       <div class="opt" data-t="ellekit" onclick="setTheme('ellekit')"><span>ElleKit</span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
       <div class="label">General</div>
-      <div class="opt" onclick="respringTap()"><img src="assets/icons/respring.png" alt="" class="opt-icon"><span>Respring</span></div>
-      <p style="margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.5)">Needs Activator. No Activator? <a href="https://roooot.dev/respring.html" target="_blank" rel="noopener noreferrer">try this instead</a>.</p>
       <div class="opt" onclick="toggleTest()"><span>Test Jailbreak</span><div class="sw" id="testSwitch"><i></i></div></div>
       <p style="margin:10px 0 0;font-size:12px;color:rgba(255,255,255,.5)">Unlocks the button and plays the animation on any device, without actually jailbreaking. Resets when you leave the site.</p>
     </section>
