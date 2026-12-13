@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# v2.0.1: Corrected PWA launch URL for GitHub Pages
+# v2.0.2: Spinner switched to assets/icons/oval.png
 # Updating this version invalidates the previously cached application shell.
 
 CACHE:
