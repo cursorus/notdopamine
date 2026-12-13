@@ -58,7 +58,7 @@
     var outer=$("log"), l=$("logInner"), d=document.createElement("div"), c=l.children;
     // previous line gets its checkmark (Dopamine: makeObjectsPerformSelector:@selector(setCompleted))
     if(c.length) c[c.length-1].className="done";
-    d.innerHTML='<img class="sp" src="assets/icons/loading.png" alt="">'+ICONS+'<span></span>';
+    d.innerHTML='<img class="sp" src="assets/icons/oval.png" alt="">'+ICONS+'<span></span>';
     d.lastChild.textContent=t;
     d.className="new";            // starts transparent + 8px lower
     l.appendChild(d); logN++;
